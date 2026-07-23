@@ -1,0 +1,25 @@
+<div class="app-wrapper">
+  <header class="app-header">
+    <h1>ExifTool Media Hub</h1>
+    <button class="theme-toggle-btn" (click)="toggleTheme()" [title]="isLightTheme() ? 'Aktifkan Mode Gelap' : 'Aktifkan Mode Terang'">
+      <ng-icon [name]="isLightTheme() ? 'bootstrapMoonStarsFill' : 'bootstrapSunFill'"></ng-icon>
+    </button>
+  </header>
+
+  <ul ngbNav #nav="ngbNav" [(activeId)]="active" class="nav-tabs" [destroyOnHide]="false">
+    <li [ngbNavItem]="1">
+      <button ngbNavLink>Transfer Batch Metadata</button>
+      <ng-template ngbNavContent>
+        <app-transfer-batch-metadata></app-transfer-batch-metadata>
+      </ng-template>
+    </li>
+    <li [ngbNavItem]="2">
+      <button ngbNavLink>Restore Date from Filename</button>
+      <ng-template ngbNavContent>
+        <app-date-of-filename></app-date-of-filename>
+      </ng-template>
+    </li>
+  </ul>
+
+  <div [ngbNavOutlet]="nav" class="mt-2"></div>
+</div>

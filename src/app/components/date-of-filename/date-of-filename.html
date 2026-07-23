@@ -1,0 +1,432 @@
+<div class="body-container">
+
+  <!-- Step Indicator Bar -->
+  <div class="card card-glass mb-4">
+    <div class="card-body py-3 px-4">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div class="d-flex align-items-center gap-2" [class.text-primary]="true" [class.fw-bold]="files.length === 0 || !regexSource">
+          <span class="badge bg-primary-trans rounded-circle p-2 d-inline-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">1</span>
+          <span style="font-size: 13px;">Pilih File & Format</span>
+        </div>
+        <div class="text-muted">➔</div>
+        <div class="d-flex align-items-center gap-2" [class.text-primary]="files.length > 0 && regexSource" [class.fw-bold]="files.length > 0 && regexSource && selectedTags.size === 0">
+          <span class="badge rounded-circle p-2 d-inline-flex align-items-center justify-content-center" 
+                [class.bg-primary-trans]="files.length > 0 && regexSource" 
+                [class.bg-secondary-trans]="!(files.length > 0 && regexSource)"
+                style="width: 28px; height: 28px;">2</span>
+          <span style="font-size: 13px;">Konfigurasi Tag Tanggal</span>
+        </div>
+        <div class="text-muted">➔</div>
+        <div class="d-flex align-items-center gap-2" [class.text-primary]="files.length > 0 && regexSource && selectedTags.size > 0" [class.fw-bold]="files.length > 0 && regexSource && selectedTags.size > 0">
+          <span class="badge rounded-circle p-2 d-inline-flex align-items-center justify-content-center" 
+                [class.bg-primary-trans]="files.length > 0 && regexSource && selectedTags.size > 0" 
+                [class.bg-secondary-trans]="!(files.length > 0 && regexSource && selectedTags.size > 0)"
+                style="width: 28px; height: 28px;">3</span>
+          <span style="font-size: 13px;">Ekstrak & Simpan</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 1: File & Format Config -->
+  <div class="row mb-4">
+    <!-- File Picker Card with Manual Path Entry & Drag/Drop -->
+    <div class="col-md-6 mb-3 mb-md-0">
+      <div class="card card-glass h-100 folder-card" 
+           [class.folder-selected]="files.length > 0"
+           [class.drag-over]="isDraggingFiles"
+           (dragover)="onDragOverFiles($event)"
+           (dragleave)="onDragLeaveFiles($event)"
+           (drop)="onDropFiles($event)">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <h5 class="mb-0 text-muted text-uppercase tracking-wider" style="font-size: 11px; font-weight: 700;">
+              File Terpilih ({{ files.length }})
+            </h5>
+            <div class="d-flex align-items-center gap-2">
+              <span class="text-success" *ngIf="files.length > 0">
+                <ng-icon name="bootstrapCheck2Circle"></ng-icon>
+              </span>
+              <button class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1" 
+                      type="button" 
+                      (click)="selectFolder()"
+                      ngbTooltip="Pilih satu folder berisi berkas-berkas media">
+                <ng-icon name="bootstrapFolder2Open"></ng-icon>
+                Pilih Folder
+              </button>
+              <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" 
+                      type="button" 
+                      (click)="selectFiles()"
+                      ngbTooltip="Pilih beberapa berkas spesifik">
+                <ng-icon name="bootstrapFiles"></ng-icon>
+                Pilih File(s)
+              </button>
+            </div>
+          </div>
+          <textarea class="form-control" 
+                    rows="3" 
+                    placeholder="Ketik/Paste path berkas (1 path per baris) atau seret berkas ke sini..."
+                    [ngModel]="manualFilesInput"
+                    (ngModelChange)="onManualFilesChange($event)"
+                    style="font-size: 12px; font-family: monospace;"></textarea>
+          <small class="text-muted mt-1 d-block" style="font-size: 11px;">
+            Pisahkan setiap path file dengan baris baru (Enter), atau drag & drop file ke sini.
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Date Format Configuration Card -->
+    <div class="col-md-6">
+      <div class="card card-glass h-100">
+        <div class="card-body">
+          <div class="mb-2">
+            <label for="basic-url" class="card-title mb-2" style="font-size: 14px; font-weight: 600;">
+              <ng-icon name="bootstrapCalendar3" style="color: var(--primary-accent);"></ng-icon>
+              Format Waktu Pada Nama File
+            </label>
+            <div class="input-group">
+              <input type="text" class="form-control" id="basic-url" placeholder="Contoh: YYYY-MM-DD" [(ngModel)]="regexSource">
+              <button class="btn btn-outline-secondary d-flex align-items-center justify-content-center" 
+                      [class.bg-warning-trans]="regexInfo"
+                      (click)="regexInfo = !regexInfo"
+                      type="button" 
+                      ngbTooltip="Tampilkan/sembunyikan panduan pola tanggal">
+                <ng-icon name="bootstrapInfoCircle"></ng-icon>
+              </button>
+            </div>
+          </div>
+
+          <!-- Date Preset Quick Chips -->
+          <div class="preset-chips-list d-flex flex-wrap gap-2 mt-2">
+            <button *ngFor="let preset of datePresets" 
+                    class="btn-preset-chip" 
+                    (click)="selectPreset(preset.format)"
+                    [class.active]="regexSource === preset.format">
+              {{ preset.format }}
+            </button>
+          </div>
+
+          <!-- Info Guide Alerts using ngb-alert -->
+          <div *ngIf="regexInfo" class="mt-3">
+            <ngb-alert type="warning" [dismissible]="false" class="py-2 px-3 mb-0">
+              <p class="mb-2" style="font-size: 12px;">
+                Jika nama berkas Anda: <code>sample file 1 (2023-12-31).mp4</code> ➔ Gunakan: <strong>YYYY-MM-DD</strong>.
+              </p>
+              <p class="mb-0" style="font-size: 12px;">
+                Jika nama berkas WhatsApp: <code>IMG-20200131-WA1000.jpg</code> ➔ Gunakan: <strong>YYYYMMDD</strong>.
+              </p>
+            </ngb-alert>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Media Type & Tag Selection -->
+  <div class="row mb-4" *ngIf="files.length > 0 && regexSource">
+    <div class="col-12">
+      <div class="card card-glass">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 pb-3 border-bottom">
+            <h4 class="card-title mb-0">
+              <ng-icon name="bootstrapFilm" style="color: var(--primary-accent);"></ng-icon>
+              Konfigurasi Penulisan Tanggal
+            </h4>
+
+            <div class="d-flex align-items-center gap-2">
+              <span class="text-muted" style="font-size: 13px;">Tipe File:</span>
+              <div class="btn-group-media">
+                <button
+                  class="btn-media-type"
+                  [class.active]="fileType === 'image'"
+                  (click)="onTypeChange('image')"
+                >
+                  <ng-icon name="bootstrapImage"></ng-icon>
+                  <span>Image</span>
+                </button>
+                <button
+                  class="btn-media-type"
+                  [class.active]="fileType === 'video'"
+                  (click)="onTypeChange('video')"
+                >
+                  <ng-icon name="bootstrapFilm"></ng-icon>
+                  <span>Video</span>
+                </button>
+                <button
+                  class="btn-media-type"
+                  [class.active]="fileType === 'audio'"
+                  (click)="onTypeChange('audio')"
+                >
+                  <ng-icon name="bootstrapMusicNoteBeamed"></ng-icon>
+                  <span>Audio</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="supportedTags.length">
+            <!-- Tag Search Filter Toolbar -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+              <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 320px;">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-transparent border-end-0">
+                    <ng-icon name="bootstrapSearch" class="text-muted"></ng-icon>
+                  </span>
+                  <input type="text" 
+                         class="form-control form-control-sm border-start-0 ps-0" 
+                         placeholder="Cari tag tanggal..." 
+                         [(ngModel)]="tagSearchQuery">
+                </div>
+              </div>
+
+              <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" 
+                        (click)="selectAllTags()" 
+                        ngbTooltip="Pilih semua tag"
+                        style="font-size: 12px;">
+                  <ng-icon name="bootstrapCheckAll"></ng-icon>
+                  Pilih Semua
+                </button>
+                <button class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" 
+                        (click)="deselectAllTags()" 
+                        ngbTooltip="Hapus semua pilihan"
+                        style="font-size: 12px;">
+                  <ng-icon name="bootstrapSlashCircle"></ng-icon>
+                  Hapus Pilihan
+                </button>
+
+                <div class="form-check form-switch mb-0 ms-2">
+                  <input class="form-check-input" type="checkbox" role="switch" id="groupSwitchDate" [(ngModel)]="groupByCategory">
+                  <label class="form-check-label text-muted" for="groupSwitchDate" style="font-size: 12px; font-weight: 500;">Grup Kategori</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Selected Tags Count Indicator -->
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="text-muted" style="font-size: 12px;">
+                Dipilih: <strong class="text-primary">{{ selectedTags.size }}</strong> dari {{ supportedTags.length }} tag
+              </span>
+            </div>
+
+            <!-- Flat View -->
+            <div class="chips-grid" *ngIf="!groupByCategory">
+              <div 
+                *ngFor="let tag of filteredTags" 
+                class="chip-item" 
+                [class.selected]="selectedTags.has(tag)"
+                (click)="toggleTag(tag)"
+              >
+                <span class="chip-dot" *ngIf="selectedTags.has(tag)"></span>
+                {{ tag }}
+              </div>
+            </div>
+
+            <!-- Grouped View -->
+            <div *ngIf="groupByCategory" class="grouped-tags-container">
+              <div *ngFor="let group of getGroupedFilteredTags()" class="mb-3">
+                <h6 class="text-uppercase text-muted tracking-wider mb-2" style="font-size: 11px; font-weight: 700; border-left: 3px solid var(--primary-accent); padding-left: 8px; margin-top: 15px;">
+                  {{ group.category }} ({{ group.tags.length }})
+                </h6>
+                <div class="chips-grid">
+                  <div 
+                    *ngFor="let tag of group.tags" 
+                    class="chip-item" 
+                    [class.selected]="selectedTags.has(tag)"
+                    (click)="toggleTag(tag)"
+                  >
+                    <span class="chip-dot" *ngIf="selectedTags.has(tag)"></span>
+                    {{ tag }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Safety Net & Backup Toggle with ngb-alert -->
+            <div class="pt-3 mt-3 border-top">
+              <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                <div class="form-check form-switch mb-0">
+                  <input class="form-check-input" type="checkbox" role="switch" id="backupSwitchDate" [(ngModel)]="preserveBackup">
+                  <label class="form-check-label text-muted" for="backupSwitchDate" style="font-size: 13px; font-weight: 600;">
+                    Simpan cadangan berkas asli (Backup)
+                  </label>
+                </div>
+                <small class="text-muted" style="font-size: 12px;">
+                  <span *ngIf="preserveBackup" class="text-success">
+                    <ng-icon name="bootstrapShieldCheck" class="me-1"></ng-icon>
+                    Berkas asli disimpan di subfolder <code>original_files/</code>
+                  </span>
+                </small>
+              </div>
+
+              <!-- Warning Alert when backup disabled -->
+              <ngb-alert *ngIf="!preserveBackup" type="warning" [dismissible]="false" class="py-2 px-3 mb-0">
+                <div class="d-flex align-items-center gap-2" style="font-size: 12px;">
+                  <ng-icon name="bootstrapShieldExclamation" style="font-size: 18px; color: #e67e22;"></ng-icon>
+                  <span><strong>Peringatan Keamanan:</strong> Metadata berkas asli akan langsung ditimpa tanpa cadangan.</span>
+                </div>
+              </ngb-alert>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Action Button -->
+  <div class="row mb-4" *ngIf="files.length > 0 && regexSource">
+    <div class="col-12 text-center">
+      <button 
+        class="btn-glow-primary w-100 py-3" 
+        (click)="startGenerate()" 
+        [disabled]="files.length === 0 || !regexSource || selectedTags.size === 0"
+      >
+        <ng-icon name="bootstrapLightningChargeFill" style="font-size: 18px;"></ng-icon>
+        Mulai Terapkan Tanggal ke Metadata
+      </button>
+    </div>
+  </div>
+
+  <!-- Section 4: Progress and Comparison List -->
+  <div class="row" *ngIf="progress().length > 0">
+    <div class="col-12">
+      <!-- Section Toolbar & Stats -->
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 pb-2 border-bottom">
+        <div class="d-flex align-items-center gap-3">
+          <h4 class="card-title-section text-muted mb-0" style="font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+            Hasil Pemrosesan Berkas
+          </h4>
+          <span class="badge bg-secondary-trans" style="font-size: 12px; font-weight: 600;">Total: {{ progress().length }}</span>
+          <span class="badge bg-success-trans" style="font-size: 12px; font-weight: 600;">
+            <ng-icon name="bootstrapCheckCircleFill" class="me-1"></ng-icon> Berhasil: {{ getSuccessCount() }}
+          </span>
+          <span class="badge bg-danger-trans" *ngIf="getFailedCount() > 0" style="font-size: 12px; font-weight: 600;">
+            <ng-icon name="bootstrapXCircleFill" class="me-1"></ng-icon> Gagal: {{ getFailedCount() }}
+          </span>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" (click)="expandAll()" style="font-size: 12px;">
+            <ng-icon name="bootstrapArrowsExpand"></ng-icon> Expand Semua
+          </button>
+          <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" (click)="collapseAll()" style="font-size: 12px;">
+            <ng-icon name="bootstrapArrowsCollapse"></ng-icon> Collapse Semua
+          </button>
+        </div>
+      </div>
+
+      <div class="file-results-list">
+        <div class="card card-glass mb-3 file-result-card" 
+             *ngFor="let item of progress()"
+             [class.card-failed]="item.success === false">
+          
+          <!-- File Header Info (Clickable for Collapse/Expand) -->
+          <div class="card-header-clickable d-flex align-items-center gap-3 p-3 cursor-pointer" 
+               (click)="toggleExpand(item)">
+            
+            <div class="file-thumbnail-wrapper" *ngIf="item.success && item.tags?.source?.file && common.fileIs(item.tags.source.file) !== 'audio'">
+              <img [src]="item.tags.target?.imageBase64 || 'assets/placeholder.png'" alt="Preview" class="img-preview" />
+            </div>
+            <div class="file-thumbnail-wrapper audio-preview-wrapper d-flex align-items-center justify-content-center" 
+                 *ngIf="item.success && item.tags?.source?.file && common.fileIs(item.tags.source.file) === 'audio'">
+              <ng-icon name="bootstrapMusicNoteBeamed" style="font-size: 24px; color: var(--primary-accent);"></ng-icon>
+            </div>
+            <div class="file-thumbnail-wrapper audio-preview-wrapper d-flex align-items-center justify-content-center bg-danger-trans" 
+                 *ngIf="item.success === false">
+              <ng-icon name="bootstrapExclamationTriangleFill" style="font-size: 24px; color: #ff4d4f;"></ng-icon>
+            </div>
+
+            <div class="flex-grow-1 min-width-0">
+              <div class="d-flex align-items-center gap-2">
+                <h4 class="file-name text-truncate mb-0" [title]="item.file">{{ item.file }}</h4>
+                <!-- Status Badge -->
+                <span class="badge bg-success-trans" *ngIf="item.success !== false">
+                  <ng-icon name="bootstrapCheckCircleFill" class="me-1"></ng-icon> Berhasil
+                </span>
+                <span class="badge bg-danger-trans" *ngIf="item.success === false">
+                  <ng-icon name="bootstrapXCircleFill" class="me-1"></ng-icon> Gagal
+                </span>
+              </div>
+              <div class="d-flex align-items-center gap-2 text-muted mt-1" style="font-size: 12px;">
+                <span class="badge bg-purple-trans">{{ fileType | uppercase }}</span>
+                <span class="text-truncate" *ngIf="item.tags?.target?.file">
+                  ➜ {{ item.tags?.target?.file }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Toggle Arrow Icon -->
+            <div class="toggle-icon ms-2">
+              <ng-icon [name]="item.expanded ? 'bootstrapChevronUp' : 'bootstrapChevronDown'" style="font-size: 18px; color: var(--text-muted);"></ng-icon>
+            </div>
+          </div>
+
+          <!-- Card Body Details (Shown when expanded) -->
+          <div class="card-body border-top" *ngIf="item.expanded">
+            
+            <!-- Failed Notice Alert -->
+            <div *ngIf="item.success === false" class="alert alert-danger-glass border-0 d-flex align-items-start gap-3 mb-0" role="alert">
+              <ng-icon name="bootstrapExclamationTriangleFill" style="font-size: 20px; color: #ff4d4f; shrink: 0; margin-top: 2px;"></ng-icon>
+              <div>
+                <h6 class="alert-heading mb-1" style="font-weight: 700;">Catatan Kegagalan Pemrosesan</h6>
+                <p class="mb-0 text-muted" style="font-size: 13px;">{{ item.error || 'Terjadi kesalahan tidak diketahui saat memperbarui metadata.' }}</p>
+              </div>
+            </div>
+
+            <!-- Side by Side Tags Diff Comparison (Shown when success) -->
+            <div class="row" *ngIf="item.success !== false && item.tags">
+              <!-- Before Column -->
+              <div class="col-md-6 border-end-md mb-3 mb-md-0">
+                <h5 class="comparison-col-title">Metadata Sebelumnya (Sebelum)</h5>
+                <div class="table-responsive">
+                  <table class="table table-sm table-comparison mb-0">
+                    <thead>
+                      <tr>
+                        <th>Tag</th>
+                        <th>Nilai Asal</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let tag of item.tags.source?.dataBefore || []">
+                        <td class="tag-name">{{ tag.name }}</td>
+                        <td class="tag-val text-truncate" [title]="(tag.value?.rawValue || tag.value || '-')">
+                          {{ tag.value?.rawValue || tag.value || '-' }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- After Column -->
+              <div class="col-md-6">
+                <h5 class="comparison-col-title">Metadata Baru (Sesudah)</h5>
+                <div class="table-responsive">
+                  <table class="table table-sm table-comparison mb-0">
+                    <thead>
+                      <tr>
+                        <th>Tag</th>
+                        <th>Nilai Baru</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let tag of item.tags.target?.dataAfter || []">
+                        <td class="tag-name">{{ tag.name }}</td>
+                        <td class="tag-val val-after text-success text-truncate" [title]="(tag.value?.rawValue || tag.value || '-')">
+                          {{ tag.value?.rawValue || tag.value || '-' }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

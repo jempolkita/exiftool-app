@@ -1,0 +1,111 @@
+{
+  "name": "exiftool-app",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "electron:build": "tsc -p electron && electron electron/dist/main.js",
+    "electron:build-executable": "npm run build && tsc -p tsconfig.electron.json && electron-builder",
+    "electron:start": "ng build && npm run electron:build",
+    "electron": "tsc -p electron && electron electron/dist/main.js",
+    "electron:dev": "concurrently \"npm:start\" \"wait-on http://localhost:4200 && npm run electron\""
+  },
+  "prettier": {
+    "overrides": [
+      {
+        "files": "*.html",
+        "options": {
+          "parser": "angular"
+        }
+      }
+    ]
+  },
+  "main": "dist/electron/main.js",
+  "build": {
+    "appId": "jempolkita.media.exiftool-app",
+    "productName": "exiftool-app",
+    "files": [
+      "dist/exiftool-app/**/*",
+      "dist/electron/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "**/node_modules/ffmpeg-static/**/*",
+      "**/node_modules/exiftool-vendored*/**/*"
+    ],
+    "directories": {
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "differentialPackage": false,
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    }
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/common": "^20.1.0",
+    "@angular/compiler": "^20.1.0",
+    "@angular/core": "^20.1.0",
+    "@angular/forms": "^20.1.0",
+    "@angular/platform-browser": "^20.1.0",
+    "@angular/router": "^20.1.0",
+    "@ng-bootstrap/ng-bootstrap": "^19.0.1",
+    "@ng-icons/bootstrap-icons": "^32.1.0",
+    "@ng-icons/core": "^32.1.0",
+    "@popperjs/core": "^2.11.8",
+    "bootstrap": "^5.3.6",
+    "buffer": "^6.0.3",
+    "dayjs": "^1.11.13",
+    "exiftool-vendored": "^30.3.0",
+    "ffmpeg-static": "^5.2.0",
+    "fluent-ffmpeg": "^2.1.3",
+    "regexgen": "^1.3.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "zone.js": "~0.15.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^20.1.3",
+    "@angular/cli": "^20.1.3",
+    "@angular/compiler-cli": "^20.1.0",
+    "@angular/localize": "^20.1.0",
+    "@types/fluent-ffmpeg": "^2.1.27",
+    "@types/jasmine": "~5.1.0",
+    "@types/node": "^24.1.0",
+    "@types/regexgen": "^1.3.3",
+    "concurrently": "^9.2.0",
+    "electron": "^37.2.4",
+    "electron-builder": "^26.0.12",
+    "electron-reload": "^2.0.0-alpha.1",
+    "jasmine-core": "~5.8.0",
+    "karma": "~6.4.0",
+    "karma-chrome-launcher": "~3.2.0",
+    "karma-coverage": "~2.2.0",
+    "karma-jasmine": "~5.1.0",
+    "karma-jasmine-html-reporter": "~2.1.0",
+    "typescript": "~5.8.2",
+    "wait-on": "^8.0.4"
+  }
+}
